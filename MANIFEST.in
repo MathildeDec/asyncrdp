@@ -1,0 +1,5 @@
+include src/asyncrdp/_shim.c
+include build_ffi.py
+include README.md
+include CLAUDE.md
+recursive-include docs *.md

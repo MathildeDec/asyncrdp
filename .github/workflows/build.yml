@@ -1,0 +1,34 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Activer deb-src et installer les dépendances de build FreeRDP
+        run: |
+          sudo sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources
+          sudo apt-get update
+          sudo apt-get install -y devscripts
+          sudo apt-get build-dep -y freerdp3
+          sudo apt-get install -y freerdp3-dev libwinpr3-dev pkg-config
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer le package (compile le shim C)
+        run: pip install -e .
+
+      - name: Vérifier l'import
+        run: python -c "import asyncrdp; print(asyncrdp.__version__)"
+
+  # NOTE : ce workflow vérifie seulement que le package se COMPILE et
+  # s'IMPORTE — il ne lance PAS les tests contre un vrai serveur RDP
+  # (voir examples/), qui nécessitent un serveur xrdp ou équivalent monté
+  # à part (pas fait ici pour rester un CI léger et rapide).
